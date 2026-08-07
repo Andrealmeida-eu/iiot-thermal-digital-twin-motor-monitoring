@@ -1,0 +1,137 @@
+[
+    {
+        "id": "cdfb6cb9347d2493",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "simulador_is_inject",
+        "type": "inject",
+        "z": "cdfb6cb9347d2493",
+        "name": "Pulso a cada 2s",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 410,
+        "y": 480,
+        "wires": [
+            [
+                "simulador_is_function"
+            ]
+        ]
+    },
+    {
+        "id": "simulador_is_function",
+        "type": "function",
+        "z": "cdfb6cb9347d2493",
+        "name": "Simulador Máquina IS",
+        "func": "function gerarCorrente(min, max) {\n    return (Math.random() * (max -min) + min).toFixed(1)\n}\n\nlet leituras = {\n    \"temperatura_ccm\":  parseFloat(gerarCorrente(10, 14)),\n    \"gira_tubo\": 0.3,\n    \"feeder\": 1.08,\n    \"distribuidor\": 1.7,\n    \"tesoura\": 3.9,\n    \"t1\": 2.7,\n    \"t2\":1.7,\n    \"roda\": 3.2,\n}\n\nlet parada = {\n    \"temperatura_ccm\":  parseFloat(gerarCorrente(10, 14)),\n    \"gira_tubo\": 0.0,\n    \"feeder\": 0.0,\n    \"distribuidor\": 0.0,\n    \"tesoura\": 0.0,\n    \"t1\": 0.0,\n    \"t2\": 0.0,\n    \"roda\": 0.0,\n}\n\n\n// msg.payload = parada\nmsg.payload = leituras\n\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": "",
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 600,
+        "y": 580,
+        "wires": [
+            [
+                "83982f5275a2e76d"
+            ]
+        ]
+    },
+    {
+        "id": "simulador_is_mqtt",
+        "type": "mqtt out",
+        "z": "cdfb6cb9347d2493",
+        "name": "Publicar no Servidor Python",
+        "topic": "powernode/planta1/maquina11",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "ab23d40f8ef8ea3e",
+        "x": 1100,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "49614b36ccbb6ce0",
+        "type": "debug",
+        "z": "cdfb6cb9347d2493",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "false",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1060,
+        "y": 560,
+        "wires": []
+    },
+    {
+        "id": "83982f5275a2e76d",
+        "type": "json",
+        "z": "cdfb6cb9347d2493",
+        "name": "",
+        "property": "payload",
+        "action": "obj",
+        "pretty": false,
+        "x": 810,
+        "y": 400,
+        "wires": [
+            [
+                "simulador_is_mqtt",
+                "49614b36ccbb6ce0"
+            ]
+        ]
+    },
+    {
+        "id": "ab23d40f8ef8ea3e",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "192.168.98.2",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    }
+]

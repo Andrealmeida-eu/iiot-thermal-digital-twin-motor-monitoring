@@ -1,5 +1,5 @@
 Markdown
-# 🏭 Smart CCM Motor Health Monitoring Platform
+# Smart Motor Health Monitoring Platform
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=flat&logo=docker&logoColor=white)](https://www.docker.com/)
@@ -7,167 +7,369 @@ Markdown
 [![MQTT](https://img.shields.io/badge/MQTT-660066?style=flat&logo=mqtt&logoColor=white)](https://mqtt.org/)
 [![InfluxDB](https://img.shields.io/badge/InfluxDB-22ADF6?style=flat&logo=InfluxDB&logoColor=white)](https://www.influxdata.com/)
 
-> **Plataforma IIoT Edge-to-Cloud 100% não invasiva para Manutenção Preditiva de Motores Elétricos utilizando Gêmeo Digital Térmico (I²t) e Machine Learning (Isolation Forest).**
+
+
+## Plataforma IIoT de Manutenção Preditiva para Motores Elétricos usando Modelo Térmico I²t e Machine Learning
 
 ---
 
-## 📖 Sobre o Projeto
+## Sobre o Projeto
 
-O **Smart CCM Motor Health Monitoring Platform** é uma solução de arquitetura industrial projetada para analisar e prever a saúde operacional de motores elétricos críticos em Centros de Controle de Motores (CCM). 
+O **Smart CCM Motor Health Monitoring Platform** é uma plataforma de monitoramento industrial desenvolvida para análise da saúde operacional de motores elétricos.
 
-Contornando a complexidade de CLPs proprietários, a solução utiliza hardware **ESP32 com sensores de Corrente de Efeito Hall (Clamp)** para aquisição de dados na borda (Edge) de forma totalmente isolada e segura. Os dados fluem via Ethernet/MQTT para um backend de alta performance, onde um modelo matemático estima o estresse térmico do motor ($I^2t$) e algoritmos de Inteligência Artificial detectam anomalias preventivamente.
+A solução combina aquisição de dados reais de campo através de **ESP32 com sensor de corrente por efeito Hall**, comunicação industrial utilizando **MQTT**, processamento em backend com **FastAPI**, modelo físico térmico baseado em **I²t** e inteligência artificial utilizando **Isolation Forest** para identificação de desvios no comportamento térmico dos ativos.
+
+O objetivo é transformar dados elétricos coletados no chão de fábrica em informações inteligentes para apoiar estratégias de **manutenção preditiva**.
 
 ---
 
-## 🏗️ Arquitetura da Solução
+##  Arquitetura da Solução
 
-O sistema foi desenhado para ser resiliente, descentralizado e suportar alta frequência de amostragem no chão de fábrica:
+O fluxo foi desenhado para garantir resiliência desde a extração do dado físico até a visualização no dashboard corporativo.
+
+```mermaid
+flowchart TD
+    A[Servo Motor Industrial] -->|Sinal Analógico| B[Sensor Clamp Hall]
+    B -->|Cálculo RMS na Borda| C[ESP32 Ethernet RJ45]
+    C -->|Payload JSON| D[MQTT Broker Mosquitto]
+    D -->|Mensageria| E[Backend FastAPI]
+    E -->|Processamento Contínuo| F[Modelo Digital Twin I²t]
+    F -->|Features Térmicas| G[Isolation Forest]
+    G -->|Diagnóstico e Anomalias| H[(InfluxDB)]
+    H -->|Time-Series| I[Grafana Dashboard]
+```
+
+---
+
+# Principais Características
+
+## Aquisição de Campo
+
+- ESP32 embarcado
+- Sensor clamp de efeito Hall
+- Medição de corrente RMS
+- Comunicação Ethernet RJ45
+- Protocolo MQTT
+
+---
+
+## Backend Industrial
+
+- Python
+- FastAPI
+- Pydantic
+- Processamento orientado a eventos
+- Validação de dados MQTT
+
+---
+
+## Modelo Físico
+
+- Modelo térmico baseado em I²t
+- Estimativa de esforço térmico
+- Avaliação do comportamento do motor
+
+---
+
+## Inteligência Artificial
+
+- Isolation Forest
+- Aprendizado de comportamento normal
+- Detecção de desvios térmicos
+
+---
+
+## O Diferencial Técnico: Abordagem Híbrida
+
+A maioria das soluções de mercado aplica Machine Learning diretamente sobre os dados brutos de corrente. Este projeto eleva o rigor da engenharia ao combinar as leis da física com inteligência artificial.
 
 ```mermaid
 flowchart LR
-    subgraph Edge Nível de Campo
-        A[Motor Industrial] -. Clamp .-> B[Sensor Efeito Hall]
-        B --> C[ESP32 Ethernet RJ45]
-    end
+    A[Corrente RMS] --> B[Modelo Físico I²t]
+    B --> C[Estado Térmico Estimado]
+    C --> D[Machine Learning]
+    D --> E[Diagnóstico Preditivo]
+```
 
-    subgraph Mensageria
-        C -- Payload JSON --> D[MQTT Broker Mosquitto]
-    end
+### 1. Modelo Térmico (I²t)
+A energia térmica acumulada que degrada o isolamento de um motor é proporcional ao quadrado da corrente pelo tempo de exposição ($E \propto I^2 \cdot t$). O backend processa continuamente um Digital Twin térmico do motor, cruzando:
+* Corrente real aplicada (RMS).
+* Tempo de rampa e operação contínua.
+* Curva de dissipação térmica do estator.
 
-    subgraph Processamento Analítico
-        D --> E[Backend Python / FastAPI]
-        E --> F[Digital Twin Térmico I²t]
-        F --> G[Machine Learning: Isolation Forest]
-    end
+### 2. Machine Learning (Isolation Forest)
+Com o gêmeo digital modelado, o algoritmo de detecção de anomalias não precisa adivinhar o que é um pico de partida. O modelo treina especificamente sobre o **estresse térmico consolidado**, identificando rapidamente:
+* Sobrecargas térmicas silenciosas.
+* Degradação progressiva dos rolamentos (refletida no esforço do eixo).
+* Fugas de padrão histórico (Drift de comportamento).
 
-    subgraph Dados & Visualização
-        G --> H[(InfluxDB Time-Series)]
-        H --> I[Grafana Dashboards]
-    end
-🧠 O Diferencial Técnico: Gêmeo Digital + IA
-A maioria das soluções de mercado aplica Machine Learning diretamente na corrente bruta, o que gera falsos positivos em motores com variação de carga (ex: servo motores).
+---
 
-Nossa Abordagem Híbrida:
+## Aquisição e Comunicação (Edge & OT)
 
-A corrente RMS entra num Modelo Físico-Matemático (I 
-2
- t).
+A coleta de dados foi projetada para ambientes industriais severos.
 
-Este modelo gera um estado térmico virtual do motor em tempo real (Gêmeo Digital).
+* **Isolamento Galvânico:** Sensoriamento por efeito Hall via Clamp (zero interferência no circuito de potência).
+* **Processamento na Borda:** Matemática do RMS executada direto no microcontrolador (C++).
+* **Resiliência de Rede:** Conexão Ethernet (RJ45) mitigando ruídos eletromagnéticos inerentes ao chão de fábrica, com transmissão via protocolo leve MQTT.
+---
 
-A Inteligência Artificial (Isolation Forest) avalia este comportamento térmico, detetando anomalias estruturais, desgaste de rolamentos ou falhas de refrigeração antes que o motor desarme.
+# Modelo Térmico I²t
 
-📐 O Modelo Térmico (I 
-2
- t)
-O efeito térmico provocado pela corrente elétrica possui relação com a fórmula da energia térmica acumulada:
+O efeito térmico provocado pela corrente elétrica possui relação com:
 
-Energia Térmica ∝ I 
-2
- ×t
+```
+Energia térmica ∝ I² × t
+```
 
-Onde o motor engine em Python processa dinamicamente a corrente aplicada (I), o tempo de exposição (t), a dissipação de calor baseada nas especificações de catálogo do ativo e a temperatura ambiente do CCM.
+Onde:
 
-🤖 Detecção de Anomalias (Isolation Forest)
-Um modelo de aprendizado não-supervisionado treinado com dados operacionais sadios. As features enviadas ao modelo derivam do nosso Gêmeo Digital:
+| Variável | Descrição |
+|-|-|
+| I | Corrente RMS |
+| t | Tempo de exposição |
+| I²t | Energia térmica acumulada |
 
-Python
+O modelo estima o esforço térmico acumulado do motor considerando:
+
+- corrente aplicada;
+- tempo de operação;
+- dissipação térmica;
+- características do ativo.
+
+---
+
+# Machine Learning
+
+## Isolation Forest
+
+O Isolation Forest identifica comportamentos fora do padrão esperado.
+
+As entradas do modelo são variáveis derivadas do modelo térmico:
+
+```python
 features = [
-    i2t_value,              # Carga térmica acumulada
-    thermal_state,          # % do limite térmico alcançado
-    estimated_temperature,  # Temperatura do enrolamento
-    ccm_temperature,        # Fator de resfriamento ambiente
-    thermal_variation       # Derivada da temperatura (dT/dt)
+    i2t_value,
+    ccm_temperature,
 ]
-📡 Comunicação e Estrutura de Dados (MQTT)
-Toda a arquitetura é orientada a eventos, garantindo desacoplamento entre a coleta e o armazenamento.
+```
 
-Exemplo de Payload enviado pelo ESP32 (Tópico: factory/motor/M01/telemetry):
+O algoritmo pode identificar:
 
-JSON
+- sobrecarga térmica;
+- aquecimento anormal;
+- degradação progressiva;
+- comportamento diferente do histórico.
+
+---
+
+# Comunicação MQTT
+
+## Exemplo de publicação ESP32
+
+Tópico:
+
+```
+factory/motor/M01/telemetry
+```
+
+Payload:
+
+```json
 {
-    "motor_id": "M01",
-    "timestamp": "2026-08-05T20:00:00Z",
-    "current_rms": 18.7
+  "gira_tubo": 0.3,
+  "feeder": 0.9,
+  "temperatura_ccm": 65.4,
+  "tesoura": 18.2,
+  "distribuidor": 3.5,
+  "t1": 2.7,
+  "roda": 3.2,
+  "t2": 2.5
 }
-Objeto salvo no Time-Series DB após o processamento do Backend:
+```
 
-JSON
-{
-    "motor_id": "M01",
-    "current_rms": 18.7,
-    "i2t_value": 15320,
-    "thermal_state_percent": 72.4,
-    "anomaly_score": 0.02,
-    "status": "NORMAL"
-}
-📁 Estrutura do Repositório
-Plaintext
-smart-ccm-health-monitoring/
-├── firmware/              # Código fonte C/C++ do Edge Node (ESP32)
-├── backend/               # Motor de cálculo, APIs e MQTT subscriber (Python)
-│   ├── mqtt/
-│   ├── models/
-│   ├── thermal_model/     # Lógica do limite I²t
-│   └── machine_learning/  # Treinamento e inferência do Isolation Forest
-├── infrastructure/        # Arquivos Docker para subir o stack (Broker, DB, Viz)
-├── simulation/            # Fluxos Node-RED para simulação de dados sem hardware
-├── docs/                  # Diagramas e documentação detalhada
-└── docker-compose.yml     # Orquestração geral do ambiente
-⚙️ Instalação e Execução (Quick Start)
-Pré-requisitos
-Docker e Docker Compose instalados.
+---
 
-Python 3.11+ (caso queira correr o backend fora do contentor).
+# Estrutura do Projeto
 
-1. Clonar o repositório
-Bash
-git clone [https://github.com/seuusuario/smart-ccm-motor-health-monitoring.git](https://github.com/seuusuario/smart-ccm-motor-health-monitoring.git)
+```
+smart-ccm-motor-health-monitoring/
+
+├── firmware/
+│   └── esp32/
+
+├── backend-python/app
+│
+│   ├── api/
+│   │   └── lifespan.py
+│   │   └── routes.py
+│   │
+│   ├── core/
+│   │   └── config.py
+│   │
+│   ├── domain/
+│   │   └── data_entry_model.py
+│   │   └── gemeo_digital.py
+│   │  
+│   │  
+│   ├── services/
+│   │   └── data_handler.py
+│   │  
+│   ├── infra/
+│       ├── anomaly_detector.py
+│       └── database.py
+│       └── mqtt.py
+
+├── infrastructure/
+
+│   ├── mosquitto/
+│   ├── influxdb/
+│   └── grafana/
+│   └── simulator/
+│       └── node-red/
+
+
+├── docs/
+│    └── images/
+│        └── grafana-dashboard/
+└── docker-compose.yml
+```
+
+---
+
+# Instalação
+
+## Pré-requisitos
+
+- Docker
+- Docker Compose
+- Python 3.11+
+
+---
+
+## Clonar
+
+```bash
+git clone https://github.com/seuusuario/smart-ccm-motor-health-monitoring.git
+
 cd smart-ccm-motor-health-monitoring
-2. Configurar Variáveis de Ambiente
-Crie o ficheiro base no diretório do backend:
+```
 
-Bash
-cp backend/.env.example backend/.env
-(Edite o .env com as suas credenciais do InfluxDB e portas, se necessário).
+---
 
-3. Subir a Infraestrutura
-Bash
-docker-compose up --build -d
-Serviço	URL / Porta
-🟢 FastAPI Docs	http://localhost:8000/docs
-🟡 MQTT Broker	localhost:1883
-🔵 InfluxDB	http://localhost:8086
-🟠 Grafana	http://localhost:3000
-(A simulação de injeção de dados pode ser ativada importando o fluxo contido na pasta /simulation no Node-RED).
+## Configuração
 
-📊 Dashboard Grafana
-A visualização entrega ferramentas tanto para a operação (visão geral) quanto para a engenharia de confiabilidade (deep-dive).
+Criar arquivo:
 
-(Nota: Adicione as imagens reais do seu projeto na pasta docs/images/ para que apareçam aqui)
+```
+backend/.env
+```
 
-Painel principal exibindo Anomaly Score, I²t em tempo real e baseline de temperatura.
+Exemplo:
 
-🚀 Roadmap
-[x] Aquisição via ESP32 + Sensor de Efeito Hall (Não Invasivo).
+```env
+MQTT_HOST=mosquitto
+MQTT_PORT=1883
 
-[x] Broker MQTT e subscrição de tópicos implementada.
+INFLUX_URL=http://influxdb:8086
+INFLUX_TOKEN=change_me
+INFLUX_BUCKET=industrial
+```
 
-[x] Backend FastAPI operando assincronamente.
+---
 
-[x] Gêmeo Digital: Modelo de estresse I²t validado.
+## Executar
 
-[x] Machine Learning: Isolation Forest em operação.
+```bash
+docker compose up --build
+```
 
-[x] Dashboards InfluxDB + Grafana entregues.
+---
 
-[ ] Implementação de TLS/SSL no fluxo MQTT.
+# Serviços
 
-[ ] Gestão remota de múltiplos ativos industriais.
+| Serviço | Porta |
+|-|-|
+| FastAPI | 8000 |
+| MQTT | 1883 |
+| InfluxDB | 8086 |
+| Grafana | 3000 |
 
-[ ] Integração com sistema de alertas (Telegram / Teams) em caso de anomalia severa.
+---
 
-🧑‍💻 Autor
-[Seu Nome / Lucas Larrosa] Engenheiro Mecatrônico | Analista de Automação Industrial
+# Dashboard Grafana
 
-Projeto desenvolvido como portefólio prático de engenharia focado em Integração OT/IT, superando desafios reais do chão de fábrica através da aplicação de Internet Industrial das Coisas (IIoT) e Ciência de Dados.
+
+
+Exemplo:
+
+![Grafana Dashboard](docs/images/grafana-dashboard/Grafana.png)
+
+Indicadores apresentados:
+
+- corrente RMS;
+- valor I²t;
+- temperatura do CCM;
+- score de anomalia;
+- grafico de tendências.
+
+---
+
+# Simulação Node-RED
+
+O projeto possui uma camada de simulação utilizando Node-RED para testes sem hardware físico.
+
+Utilizado para:
+
+- desenvolvimento;
+- validação do pipeline;
+- demonstração da arquitetura.
+
+Fluxo:
+
+``` mermaid
+flowchart LR
+    A[Node-RED] --> B[MQTT]
+    B --> C[Backend]
+```
+
+---
+
+# Roadmap
+
+## Implementado
+
+- [x] Aquisição ESP32
+- [x] Sensor Hall
+- [x] Comunicação MQTT
+- [x] Backend FastAPI
+- [x] Modelo I²t
+- [x] Persistência InfluxDB
+- [x] Dashboard Grafana
+- [x] Detecção de anomalias
+
+
+## Próximas evoluções
+
+- [ ] MQTT com TLS
+- [ ] OTA Firmware ESP32
+- [ ] Alertas automáticos
+- [ ] Gestão de múltiplos ativos
+- [ ] Edge Computing
+- [ ] Histórico de manutenção
+
+---
+
+
+## Tecnologias Utilizadas
+
+| Camada | Stack Tecnológica |
+|---|---|
+| **Hardware / OT** | ESP32, Sensor de Corrente Clamp Hall |
+| **Comunicação** | MQTT (Mosquitto Broker), Ethernet RJ45 |
+| **Backend / IT** | Python 3.11, FastAPI, Pydantic |
+| **Data & AI** | Scikit-Learn (Isolation Forest), InfluxDB (Time-Series) |
+| **Visualização** | Grafana |
+| **Infraestrutura** | Docker, Docker Compose |
+
+

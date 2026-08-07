@@ -84,7 +84,7 @@ influxdb/config/
 # GRAFANA
 # =====================================================
 
-grafana/data/
+infrastructure/grafana/data/
 
 # =====================================================
 # MOSQUITTO MQTT
