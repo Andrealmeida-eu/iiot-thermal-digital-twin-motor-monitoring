@@ -53,7 +53,7 @@ flowchart TD
 
 ---
 
-## Backend Industrial
+## Backend
 
 - Python
 - FastAPI
