@@ -290,15 +290,6 @@ flowchart LR
 - [x] Detecção de anomalias
 
 
-## Próximas evoluções
-
-- [ ] MQTT com TLS
-- [ ] OTA Firmware ESP32
-- [ ] Alertas automáticos
-- [ ] Gestão de múltiplos ativos
-- [ ] Edge Computing
-- [ ] Histórico de manutenção
-
 ---
 
 
