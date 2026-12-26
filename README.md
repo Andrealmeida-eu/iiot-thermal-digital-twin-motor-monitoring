@@ -1,5 +1,4 @@
-Markdown
-# Smart Motor Health Monitoring Platform
+# Smart CCM Motor Health Monitoring Platform
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=flat&logo=docker&logoColor=white)](https://www.docker.com/)
@@ -7,9 +6,7 @@ Markdown
 [![MQTT](https://img.shields.io/badge/MQTT-660066?style=flat&logo=mqtt&logoColor=white)](https://mqtt.org/)
 [![InfluxDB](https://img.shields.io/badge/InfluxDB-22ADF6?style=flat&logo=InfluxDB&logoColor=white)](https://www.influxdata.com/)
 
-
-
-## Plataforma IIoT de Manutenção Preditiva para Motores Elétricos usando Modelo Térmico I²t e Machine Learning
+**Plataforma IIoT de Manutenção Preditiva para Motores e Servomotores Elétricos usando Gêmeo Digital Térmico ($I^2t$) e Machine Learning.**
 
 ---
 
@@ -17,15 +14,15 @@ Markdown
 
 O **Smart CCM Motor Health Monitoring Platform** é uma plataforma de monitoramento industrial desenvolvida para análise da saúde operacional de motores elétricos.
 
-A solução combina aquisição de dados reais de campo através de **ESP32 com sensor de corrente por efeito Hall**, comunicação industrial utilizando **MQTT**, processamento em backend com **FastAPI**, modelo físico térmico baseado em **I²t** e inteligência artificial utilizando **Isolation Forest** para identificação de desvios no comportamento térmico dos ativos.
+A solução combina aquisição de dados reais de campo através de **ESP32 com sensor de corrente por efeito Hall**, comunicação industrial via **MQTT**, processamento em backend com **FastAPI**, modelo físico térmico baseado em **$I^2t$** e inteligência artificial utilizando **Isolation Forest** para identificação de desvios no comportamento térmico dos ativos.
 
-O objetivo é transformar dados elétricos coletados no chão de fábrica em informações inteligentes para apoiar estratégias de **manutenção preditiva**.
+O objetivo é transformar dados elétricos coletados no chão de fábrica em diagnósticos acionáveis para estratégias de **manutenção preditiva**.
 
 ---
 
-##  Arquitetura da Solução
+## Arquitetura da Solução
 
-O fluxo foi desenhado para garantir resiliência desde a extração do dado físico até a visualização no dashboard corporativo.
+O fluxo foi desenhado para garantir resiliência desde a extração do dado físico até a visualização em tempo real.
 
 ```mermaid
 flowchart TD
@@ -41,44 +38,6 @@ flowchart TD
 
 ---
 
-# Principais Características
-
-## Aquisição de Campo
-
-- ESP32 embarcado
-- Sensor clamp de efeito Hall
-- Medição de corrente RMS
-- Comunicação Ethernet RJ45
-- Protocolo MQTT
-
----
-
-## Backend
-
-- Python
-- FastAPI
-- Pydantic
-- Processamento orientado a eventos
-- Validação de dados MQTT
-
----
-
-## Modelo Físico
-
-- Modelo térmico baseado em I²t
-- Estimativa de esforço térmico
-- Avaliação do comportamento do motor
-
----
-
-## Inteligência Artificial
-
-- Isolation Forest
-- Aprendizado de comportamento normal
-- Detecção de desvios térmicos
-
----
-
 ## O Diferencial Técnico: Abordagem Híbrida
 
 A maioria das soluções de mercado aplica Machine Learning diretamente sobre os dados brutos de corrente. Este projeto eleva o rigor da engenharia ao combinar as leis da física com inteligência artificial.
@@ -91,61 +50,17 @@ flowchart LR
     D --> E[Diagnóstico Preditivo]
 ```
 
-### 1. Modelo Térmico (I²t)
-A energia térmica acumulada que degrada o isolamento de um motor é proporcional ao quadrado da corrente pelo tempo de exposição ($E \propto I^2 \cdot t$). O backend processa continuamente um Digital Twin térmico do motor, cruzando:
-* Corrente real aplicada (RMS).
-* Tempo de rampa e operação contínua.
-* Curva de dissipação térmica do estator.
-
-### 2. Machine Learning (Isolation Forest)
-Com o gêmeo digital modelado, o algoritmo de detecção de anomalias não precisa adivinhar o que é um pico de partida. O modelo treina especificamente sobre o **estresse térmico consolidado**, identificando rapidamente:
-* Sobrecargas térmicas silenciosas.
-* Degradação progressiva dos rolamentos (refletida no esforço do eixo).
-* Fugas de padrão histórico (Drift de comportamento).
-
----
-
-## Aquisição e Comunicação (Edge & OT)
-
-A coleta de dados foi projetada para ambientes industriais severos.
-
-* **Isolamento Galvânico:** Sensoriamento por efeito Hall via Clamp (zero interferência no circuito de potência).
-* **Processamento na Borda:** Matemática do RMS executada direto no microcontrolador (C++).
-* **Resiliência de Rede:** Conexão Ethernet (RJ45) mitigando ruídos eletromagnéticos inerentes ao chão de fábrica, com transmissão via protocolo leve MQTT.
----
-
-# Modelo Térmico I²t
-
-O efeito térmico provocado pela corrente elétrica possui relação com:
-
-```
-Energia térmica ∝ I² × t
-```
-
-Onde:
+### 1. Modelo Térmico ($I^2t$)
+A energia térmica acumulada que degrada o isolamento de um motor é proporcional ao quadrado da corrente pelo tempo de exposição ($E \propto I^2 \cdot t$). O backend processa continuamente um Gêmeo Digital térmico (`gemeo_digital.py`), cruzando:
 
 | Variável | Descrição |
-|-|-|
-| I | Corrente RMS |
-| t | Tempo de exposição |
-| I²t | Energia térmica acumulada |
+| --- | --- |
+| **I** | Corrente RMS medida em campo |
+| **t** | Tempo de rampa e operação contínua |
+| **I²t** | Energia térmica acumulada (considerando curva de dissipação do estator) |
 
-O modelo estima o esforço térmico acumulado do motor considerando:
-
-- corrente aplicada;
-- tempo de operação;
-- dissipação térmica;
-- características do ativo.
-
----
-
-# Machine Learning
-
-## Isolation Forest
-
-O Isolation Forest identifica comportamentos fora do padrão esperado.
-
-As entradas do modelo são variáveis derivadas do modelo térmico:
+### 2. Machine Learning (Isolation Forest)
+Com o gêmeo digital modelado, o algoritmo de detecção de anomalias (`anomaly_detector.py`) não precisa adivinhar o que é um pico normal de partida. O modelo treina sobre o **estresse térmico consolidado** e a temperatura do painel:
 
 ```python
 features = [
@@ -154,27 +69,29 @@ features = [
 ]
 ```
 
-O algoritmo pode identificar:
-
-- sobrecarga térmica;
-- aquecimento anormal;
-- degradação progressiva;
-- comportamento diferente do histórico.
+Com isso, o pipeline identifica rapidamente:
+* Sobrecargas térmicas silenciosas e aquecimento anormal;
+* Degradação progressiva de rolamentos (refletida no esforço do eixo);
+* Fugas de padrão histórico (*drift* de comportamento).
 
 ---
 
-# Comunicação MQTT
+## Aquisição e Comunicação (Edge & OT)
 
-## Exemplo de publicação ESP32
+A coleta de dados foi projetada para ambientes industriais severos:
 
-Tópico:
+* **Isolamento Galvânico:** Sensoriamento por efeito Hall via Clamp (zero interferência no circuito de potência).
+* **Processamento na Borda:** Cálculo do RMS executado diretamente no microcontrolador ESP32.
+* **Resiliência de Rede:** Conexão Ethernet (RJ45) mitigando ruídos eletromagnéticos do chão de fábrica, com transmissão leve via MQTT.
 
-```
+### Exemplo de Publicação MQTT
+
+**Tópico:**
+```text
 factory/motor/M01/telemetry
 ```
 
-Payload:
-
+**Payload:**
 ```json
 {
   "gira_tubo": 0.3,
@@ -190,118 +107,117 @@ Payload:
 
 ---
 
-# Estrutura do Projeto
-
-```
-smart-ccm-motor-health-monitoring/
-
-├── firmware/
-│   └── esp32/
-
-├── backend-python/app
-│
-│   ├── api/
-│   │   └── lifespan.py
-│   │   └── routes.py
-│   │
-│   ├── core/
-│   │   └── config.py
-│   │
-│   ├── domain/
-│   │   └── data_entry_model.py
-│   │   └── gemeo_digital.py
-│   │  
-│   │  
-│   ├── services/
-│   │   └── data_handler.py
-│   │  
-│   ├── infra/
-│       ├── anomaly_detector.py
-│       └── database.py
-│       └── mqtt.py
-
-├── infrastructure/
-
-│   ├── mosquitto/
-│   ├── influxdb/
-│   └── grafana/
-│   └── simulator/
-│       └── node-red/
-
-
-├── docs/
-│    └── images/
-│        └── grafana-dashboard/
-└── docker-compose.yml
-```
-
-
----
-
-# Dashboard Grafana
-
-
-
-Exemplo:
+## Dashboard Grafana
 
 ![Grafana Dashboard](docs/images/grafana-dashboard/Grafana.png)
 
 Indicadores apresentados:
-
-- corrente RMS;
-- valor I²t;
-- temperatura do CCM;
-- score de anomalia;
-- grafico de tendências.
+* Corrente RMS;
+* Valor $I^2t$;
+* Temperatura do CCM;
+* Score de anomalia;
+* Gráfico de tendências históricas.
 
 ---
 
-# Simulação Node-RED
+## Simulação com Node-RED
 
-O projeto possui uma camada de simulação utilizando Node-RED para testes sem hardware físico.
+O repositório inclui um fluxo pronto em **Node-RED** (`infrastructure/Simulator/node-red/flows.json`) para simular telemetria industrial sem necessidade de hardware físico — ideal para desenvolvimento, validação do pipeline e demonstração da arquitetura.
 
-Utilizado para:
-
-- desenvolvimento;
-- validação do pipeline;
-- demonstração da arquitetura.
-
-Fluxo:
-
-``` mermaid
+```mermaid
 flowchart LR
     A[Node-RED] --> B[MQTT]
-    B --> C[Backend]
+    B --> C[Backend FastAPI]
 ```
 
 ---
 
-# Roadmap
+## Estrutura do Projeto
 
-## Implementado
-
-- [x] Aquisição ESP32
-- [x] Sensor Hall
-- [x] Comunicação MQTT
-- [x] Backend FastAPI
-- [x] Modelo I²t
-- [x] Persistência InfluxDB
-- [x] Dashboard Grafana
-- [x] Detecção de anomalias
-
+```text
+iiot-thermal-digital-twin-motor-monitoring/
+├── backend-python/
+│   ├── Dockerfile
+│   ├── main.py
+│   ├── requirements.txt
+│   └── app/
+│       ├── api/
+│       │   ├── lifespan.py
+│       │   └── routes.py
+│       ├── core/
+│       │   └── config.py
+│       ├── domain/
+│       │   ├── data_entry_model.py
+│       │   ├── gemeo_digital.py
+│       │   └── models.py
+│       ├── infra/
+│       │   ├── anomaly_detector.py
+│       │   ├── database.py
+│       │   └── mqtt.py
+│       └── services/
+│           └── data_handler.py
+├── infrastructure/
+│   ├── grafana/
+│   │   └── grafana-dashboard.json
+│   └── Simulator/
+│       └── node-red/
+│           ├── README.md
+│           └── flows.json
+├── docs/
+│   └── images/
+│       └── grafana-dashboard/
+│           └── Grafana.png
+└── docker-compose.yml
+```
 
 ---
 
+## Como Executar
+
+### Pré-requisitos
+* Docker e Docker Compose
+
+### 1. Clone o repositório
+```bash
+git clone [https://github.com/Andrealmeida-eu/iiot-thermal-digital-twin-motor-monitoring.git](https://github.com/Andrealmeida-eu/iiot-thermal-digital-twin-motor-monitoring.git)
+cd iiot-thermal-digital-twin-motor-monitoring
+```
+
+### 2. Suba a stack com Docker Compose
+```bash
+docker compose up --build -d
+```
+
+### 3. Configure o Dashboard e o Simulador
+* **Grafana:** Acesse a interface do Grafana e importe o arquivo `infrastructure/grafana/grafana-dashboard.json`.
+* **Node-RED (opcional, para testes sem hardware):** Importe o fluxo `infrastructure/Simulator/node-red/flows.json` (mais detalhes em `infrastructure/Simulator/node-red/README.md`).
+
+---
 
 ## Tecnologias Utilizadas
 
 | Camada | Stack Tecnológica |
-|---|---|
+| --- | --- |
 | **Hardware / OT** | ESP32, Sensor de Corrente Clamp Hall |
 | **Comunicação** | MQTT (Mosquitto Broker), Ethernet RJ45 |
 | **Backend / IT** | Python 3.11, FastAPI, Pydantic |
 | **Data & AI** | Scikit-Learn (Isolation Forest), InfluxDB (Time-Series) |
-| **Visualização** | Grafana |
+| **Visualização & Simulação** | Grafana, Node-RED |
 | **Infraestrutura** | Docker, Docker Compose |
 
+---
 
+## Roadmap
+
+### Implementado
+- [x] Aquisição ESP32 + Sensor Hall
+- [x] Comunicação MQTT
+- [x] Backend FastAPI orientado a eventos
+- [x] Modelo Térmico $I^2t$ (Gêmeo Digital)
+- [x] Detecção de anomalias com Isolation Forest
+- [x] Persistência em InfluxDB e Dashboard Grafana
+- [x] Simulador de telemetria com Node-RED
+
+### Próximos Passos
+- [ ] Suíte de testes automatizados com `pytest`
+- [ ] Pipeline de CI com GitHub Actions
