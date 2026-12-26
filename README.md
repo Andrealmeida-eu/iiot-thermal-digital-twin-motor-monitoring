@@ -15,7 +15,7 @@
 Pipeline completo rodando em ambiente fabril: ingestão contínua via **MQTT**, processamento em **FastAPI + Docker** no servidor Ubuntu da oficina e atualização em tempo real no dashboard **Grafana** exibido na bancada de manutenção.
 
 <p align="center">
-  <img src="docs/images/operacao/demo-operacao.gif" alt="Demonstração em tempo real: terminal MQTT, FastAPI e Grafana na TV da oficina" width="850">
+  <img src="docs/images/Operacao-demo.gif" alt="Demonstração em tempo real: terminal MQTT, FastAPI e Grafana na TV da oficina" width="850">
 </p>
 
 ---
@@ -89,7 +89,7 @@ Com isso, o pipeline identifica rapidamente:
 ## Evidências de Campo (Bancada & Telemetria)
 
 <p align="center">
-  <gif src="docs/images/Operacao-demo.gif" alt="Monitoramento em tempo real na bancada elétrica com Ubuntu e TV Grafana" width="90%">
+  <img src="docs/images/Operacao-demo.gif" alt="Monitoramento em tempo real na bancada elétrica com Ubuntu e TV Grafana" width="90%">
 </p>
 
 <details>
