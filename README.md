@@ -97,7 +97,7 @@ Com isso, o pipeline identifica rapidamente:
 <br>
 
 <p align="center">
-  <img src="docs/images//terminal-mqtt-fastapi.jpg" alt="Docker Compose, FastAPI/Uvicorn e stream MQTT em execução no servidor Ubuntu" width="49%">
+  <img src="docs/images/terminal-mqtt-fastapi.jpg" alt="Docker Compose, FastAPI/Uvicorn e stream MQTT em execução no servidor Ubuntu" width="49%">
   <img src="docs/images/telemetria-mqtt-stream.jpg" alt="Payloads JSON de telemetria dos servomotores recebidos via MQTT" width="49%">
 </p>
 </details>
