@@ -89,7 +89,7 @@ Com isso, o pipeline identifica rapidamente:
 ## Evidências de Campo (Bancada & Telemetria)
 
 <p align="center">
-  <img src="docs/images/Operacao-demo.jpg" alt="Monitoramento em tempo real na bancada elétrica com Ubuntu e TV Grafana" width="90%">
+  <img src="docs/images/Operacao-demo.gif" alt="Monitoramento em tempo real na bancada elétrica com Ubuntu e TV Grafana" width="90%">
 </p>
 
 <details>
