@@ -10,13 +10,23 @@
 
 ---
 
+## Demonstração em Operação Real
+
+Pipeline completo rodando em ambiente fabril: ingestão contínua via **MQTT**, processamento em **FastAPI + Docker** no servidor Ubuntu da oficina e atualização em tempo real no dashboard **Grafana** exibido na bancada de manutenção.
+
+<p align="center">
+  <img src="docs/images/operacao/demo-operacao.gif" alt="Demonstração em tempo real: terminal MQTT, FastAPI e Grafana na TV da oficina" width="850">
+</p>
+
+---
+
 ## Sobre o Projeto
 
-O **Smart CCM Motor Health Monitoring Platform** é uma plataforma de monitoramento industrial desenvolvida para análise da saúde operacional de motores elétricos.
+O **Smart CCM Motor Health Monitoring Platform** nasceu de uma dor real no chão de fábrica: o monitoramento de servomotores críticos era feito apenas pela leitura instantânea de corrente, sem visibilidade do acúmulo de estresse térmico nem histórico centralizado.
 
-A solução combina aquisição de dados reais de campo através de **ESP32 com sensor de corrente por efeito Hall**, comunicação industrial via **MQTT**, processamento em backend com **FastAPI**, modelo físico térmico baseado em **$I^2t$** e inteligência artificial utilizando **Isolation Forest** para identificação de desvios no comportamento térmico dos ativos.
+A solução combina aquisição de dados reais de campo através de **ESP32 com sensor de corrente por efeito Hall**, comunicação industrial via **MQTT**, processamento orientado a eventos em **FastAPI**, modelo físico térmico baseado em **$I^2t$** e inteligência artificial utilizando **Isolation Forest** para detecção de anomalias.
 
-O objetivo é transformar dados elétricos coletados no chão de fábrica em diagnósticos acionáveis para estratégias de **manutenção preditiva**.
+O objetivo é transformar dados elétricos coletados em campo em diagnósticos acionáveis para estratégias de **manutenção preditiva**.
 
 ---
 
@@ -40,7 +50,7 @@ flowchart TD
 
 ## O Diferencial Técnico: Abordagem Híbrida
 
-A maioria das soluções de mercado aplica Machine Learning diretamente sobre os dados brutos de corrente. Este projeto eleva o rigor da engenharia ao combinar as leis da física com inteligência artificial.
+A maioria das soluções de mercado aplica Machine Learning diretamente sobre os dados brutos de corrente. Este projeto combina as leis da física com inteligência artificial para eliminar falsos positivos em picos normais de operação.
 
 ```mermaid
 flowchart LR
@@ -60,7 +70,7 @@ A energia térmica acumulada que degrada o isolamento de um motor é proporciona
 | **I²t** | Energia térmica acumulada (considerando curva de dissipação do estator) |
 
 ### 2. Machine Learning (Isolation Forest)
-Com o gêmeo digital modelado, o algoritmo de detecção de anomalias (`anomaly_detector.py`) não precisa adivinhar o que é um pico normal de partida. O modelo treina sobre o **estresse térmico consolidado** e a temperatura do painel:
+Com o gêmeo digital modelado, o algoritmo de detecção de anomalias (`anomaly_detector.py`) treina especificamente sobre o **estresse térmico consolidado** e a temperatura do painel:
 
 ```python
 features = [
@@ -73,6 +83,37 @@ Com isso, o pipeline identifica rapidamente:
 * Sobrecargas térmicas silenciosas e aquecimento anormal;
 * Degradação progressiva de rolamentos (refletida no esforço do eixo);
 * Fugas de padrão histórico (*drift* de comportamento).
+
+---
+
+## Evidências de Campo (Bancada & Telemetria)
+
+<p align="center">
+  <img src="docs/images/operacao/bancada-operacao.jpg" alt="Monitoramento em tempo real na bancada elétrica com Ubuntu e TV Grafana" width="90%">
+</p>
+
+<details>
+<summary><b>Ver ingestão MQTT e backend em execução</b> (Clique para expandir)</summary>
+<br>
+
+<p align="center">
+  <img src="docs/images/operacao/terminal-mqtt-fastapi.jpg" alt="Docker Compose, FastAPI/Uvicorn e stream MQTT em execução no servidor Ubuntu" width="49%">
+  <img src="docs/images/operacao/telemetria-mqtt-stream.jpg" alt="Payloads JSON de telemetria dos servomotores recebidos via MQTT" width="49%">
+</p>
+</details>
+
+---
+
+## Dashboard Grafana
+
+![Grafana Dashboard](docs/images/grafana-dashboard/Grafana.png)
+
+Indicadores apresentados:
+* Corrente RMS por eixo/servomotor;
+* Valor $I^2t$ acumulado;
+* Temperatura do CCM;
+* Score de anomalia;
+* Gráfico de tendências históricas em tempo real.
 
 ---
 
@@ -104,19 +145,6 @@ factory/motor/M01/telemetry
   "t2": 2.5
 }
 ```
-
----
-
-## Dashboard Grafana
-
-![Grafana Dashboard](docs/images/grafana-dashboard/Grafana.png)
-
-Indicadores apresentados:
-* Corrente RMS;
-* Valor $I^2t$;
-* Temperatura do CCM;
-* Score de anomalia;
-* Gráfico de tendências históricas.
 
 ---
 
@@ -165,8 +193,13 @@ iiot-thermal-digital-twin-motor-monitoring/
 │           └── flows.json
 ├── docs/
 │   └── images/
-│       └── grafana-dashboard/
-│           └── Grafana.png
+│       ├── grafana-dashboard/
+│       │   └── Grafana.png
+│       └── operacao/
+│           ├── demo-operacao.gif
+│           ├── bancada-operacao.jpg
+│           ├── terminal-mqtt-fastapi.jpg
+│           └── telemetria-mqtt-stream.jpg
 └── docker-compose.yml
 ```
 
@@ -190,7 +223,7 @@ docker compose up --build -d
 
 ### 3. Configure o Dashboard e o Simulador
 * **Grafana:** Acesse a interface do Grafana e importe o arquivo `infrastructure/grafana/grafana-dashboard.json`.
-* **Node-RED (opcional, para testes sem hardware):** Importe o fluxo `infrastructure/Simulator/node-red/flows.json` (mais detalhes em `infrastructure/Simulator/node-red/README.md`).
+* **Node-RED (opcional, para testes sem hardware):** Importe o fluxo `infrastructure/Simulator/node-red/flows.json` (detalhes em `infrastructure/Simulator/node-red/README.md`).
 
 ---
 
@@ -203,7 +236,7 @@ docker compose up --build -d
 | **Backend / IT** | Python 3.11, FastAPI, Pydantic |
 | **Data & AI** | Scikit-Learn (Isolation Forest), InfluxDB (Time-Series) |
 | **Visualização & Simulação** | Grafana, Node-RED |
-| **Infraestrutura** | Docker, Docker Compose |
+| **Infraestrutura** | Docker, Docker Compose, Ubuntu Linux |
 
 ---
 
@@ -215,7 +248,7 @@ docker compose up --build -d
 - [x] Backend FastAPI orientado a eventos
 - [x] Modelo Térmico $I^2t$ (Gêmeo Digital)
 - [x] Detecção de anomalias com Isolation Forest
-- [x] Persistência em InfluxDB e Dashboard Grafana
+- [x] Persistência em InfluxDB e Dashboard Grafana em operação
 - [x] Simulador de telemetria com Node-RED
 
 ### Próximos Passos
