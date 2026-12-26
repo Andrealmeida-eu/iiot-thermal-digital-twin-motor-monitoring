@@ -89,18 +89,8 @@ Com isso, o pipeline identifica rapidamente:
 ## Evidências de Campo (Bancada & Telemetria)
 
 <p align="center">
-  <img src="docs/images/grafana-dashboard/Operacao-demo.gif" alt="Monitoramento em tempo real na bancada elétrica com Ubuntu e TV Grafana" width="90%">
+  <img src="docs/images/grafana-dashboard/bancada.jpg" alt="Monitoramento em tempo real na bancada elétrica com Ubuntu e TV Grafana" width="90%">
 </p>
-
-<details>
-<summary><b>Ver ingestão MQTT e backend em execução</b> (Clique para expandir)</summary>
-<br>
-
-<p align="center">
-  <img src="docs/images/grafana-dashboard/terminal-mqtt-fastapi.jpg" alt="Docker Compose, FastAPI/Uvicorn e stream MQTT em execução no servidor Ubuntu" width="49%">
-  <img src="docs/images/grafana-dashboard/telemetria-mqtt-stream.jpg" alt="Payloads JSON de telemetria dos servomotores recebidos via MQTT" width="49%">
-</p>
-</details>
 
 ---
 
